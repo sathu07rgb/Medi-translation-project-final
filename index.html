@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="description"
+        content="MediTranslate — Understand your prescriptions in Kannada, Hindi, Tamil & Telugu" />
+    <title>MediTranslate — Prescription in Your Language</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ===================== HOME SCREEN ===================== -->
+        <div class="screen active" id="screen-home">
+
+            <!-- Header -->
+            <div class="app-header">
+                <div class="header-brand">
+                    <div class="header-icon">
+                        <img src="logo.jpg" alt="MediTranslate Logo" class="app-logo-img" />
+                    </div>
+                    <div class="header-text">
+                        <div class="header-title">MediTranslate</div>
+                        <div class="header-sub">Understand prescriptions instantly</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="dark-toggle" title="Toggle theme">🌙</button>
+                </div>
+            </div>
+
+            <!-- Welcome Strip -->
+            <div class="welcome-strip">
+                <div class="welcome-content">
+                    <div class="welcome-text">
+                        <div class="greeting">Good morning, <strong>Patient</strong></div>
+                        <h2>Your prescription,<br><span>in your language.</span></h2>
+                        <div class="teal-bar">
+                            <div class="teal-bar-dot"></div>
+                            <span>Powered by OCR + AI Translation</span>
+                        </div>
+                    </div>
+                    <div class="welcome-hero-img-wrap">
+                        <img src="hero-doctor.jpg" alt="Doctor with prescription" class="welcome-hero-img" />
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Scrollable content -->
+            <div class="scroll-area">
+                <div class="section-label">Quick Actions</div>
+
+                <div class="feature-grid">
+                    <!-- Scan Prescription -->
+                    <div class="feature-card" onclick="go('screen-scanner')" id="card-scan">
+                        <div class="feature-card-icon fci-blue">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                                <line x1="7" y1="12" x2="17" y2="12" />
+                                <line x1="12" y1="7" x2="12" y2="17" />
+                            </svg>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-card-title">Scan Prescription</div>
+                            <div class="feature-card-desc">Use camera to capture</div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Image -->
+                    <div class="feature-card" onclick="triggerUpload()" id="card-upload">
+                        <div class="feature-card-icon fci-teal">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-card-title">Upload Image</div>
+                            <div class="feature-card-desc">From your gallery</div>
+                        </div>
+                    </div>
+
+                    <!-- Saved Records -->
+                    <div class="feature-card" onclick="go('screen-history')" id="card-history">
+                        <div class="feature-card-icon fci-purple">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                                <polyline points="10 9 9 9 8 9" />
+                            </svg>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-card-title">Saved Records</div>
+                            <div class="feature-card-desc">View past prescriptions</div>
+                        </div>
+                    </div>
+
+                    <!-- Medicine Reminders -->
+                    <div class="feature-card" onclick="go('screen-reminders')" id="card-reminders">
+                        <div class="feature-card-icon fci-amber">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-card-title">Medicine Reminders</div>
+                            <div class="feature-card-desc">Set dose schedules</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="section-label">Overview</div>
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-saved">0</div>
+                        <div class="stat-lbl">Saved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-meds">0</div>
+                        <div class="stat-lbl">Medicines</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-reminders">0</div>
+                        <div class="stat-lbl">Reminders</div>
+                    </div>
+                </div>
+
+                <!-- Languages -->
+                <div class="section-label">Supported Languages</div>
+                <div class="lang-pills-row">
+                    <div class="lang-pill">
+                        <span class="lang-pill-flag">🇮🇳</span>
+                        <div class="lang-pill-text">
+                            <div class="lang-pill-native">ಕನ್ನಡ</div>
+                            <div class="lang-pill-en">Kannada</div>
+                        </div>
+                    </div>
+                    <div class="lang-pill">
+                        <span class="lang-pill-flag">🇮🇳</span>
+                        <div class="lang-pill-text">
+                            <div class="lang-pill-native">हिन्दी</div>
+                            <div class="lang-pill-en">Hindi</div>
+                        </div>
+                    </div>
+                    <div class="lang-pill">
+                        <span class="lang-pill-flag">🇮🇳</span>
+                        <div class="lang-pill-text">
+                            <div class="lang-pill-native">தமிழ்</div>
+                            <div class="lang-pill-en">Tamil</div>
+                        </div>
+                    </div>
+                    <div class="lang-pill">
+                        <span class="lang-pill-flag">🇮🇳</span>
+                        <div class="lang-pill-text">
+                            <div class="lang-pill-native">తెలుగు</div>
+                            <div class="lang-pill-en">Telugu</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /.scroll-area -->
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <button class="nav-item active" onclick="go('screen-home')">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" onclick="go('screen-scanner')">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                            <line x1="7" y1="12" x2="17" y2="12" />
+                            <line x1="12" y1="7" x2="12" y2="17" />
+                        </svg></span>
+                    <span class="nav-label">Scan</span>
+                </button>
+                <button class="nav-item" onclick="go('screen-history')">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg></span>
+                    <span class="nav-label">History</span>
+                </button>
+                <button class="nav-item" onclick="go('screen-reminders')">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg></span>
+                    <span class="nav-label">Reminders</span>
+                </button>
+            </div>
+
+        </div><!-- /#screen-home -->
+
+        <!-- ===================== SCANNER SCREEN ===================== -->
+        <div class="screen" id="screen-scanner">
+            <div class="screen-topbar">
+                <button class="back-btn" onclick="go('screen-home')">&#8249;</button>
+                <div class="screen-topbar-info">
+                    <div class="screen-topbar-title">Add Prescription</div>
+                    <div class="screen-topbar-sub">Scan or upload a prescription image</div>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="upload-zone" id="upload-zone" onclick="triggerUpload()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="12" y1="18" x2="12" y2="12" />
+                        <line x1="9" y1="14" x2="12" y2="11" />
+                        <line x1="15" y1="14" x2="12" y2="11" />
+                    </svg>
+                    <div class="upload-title">Drop prescription here</div>
+                    <div class="upload-sub">Supports JPG, PNG — or tap to browse files</div>
+                </div>
+                <input type="file" id="file-input" accept="image/*" />
+
+                <div class="btn-row mb-12">
+                    <button class="btn btn-primary" onclick="triggerCamera()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        Camera
+                    </button>
+                    <button class="btn btn-ghost" onclick="triggerUpload()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                        Gallery
+                    </button>
+                </div>
+
+                <div class="or-divider">
+                    <div class="or-line"></div>
+                    <span class="or-text">OR TRY A DEMO</span>
+                    <div class="or-line"></div>
+                </div>
+
+                <div class="demo-card" onclick="loadDemo()">
+                    <div class="demo-card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 12h6" />
+                            <path d="M12 9v6" />
+                            <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                        </svg>
+                    </div>
+                    <div class="demo-card-body">
+                        <div class="demo-card-title">Load Sample Prescription</div>
+                        <div class="demo-card-sub">Apollo Clinic · Bengaluru · 4 medicines</div>
+                    </div>
+                    <span class="demo-card-arrow">›</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== PROCESSING SCREEN ===================== -->
+        <div class="screen" id="screen-processing">
+            <div class="processing-wrap">
+                <div class="processing-card">
+                    <div class="spinner"></div>
+                    <div class="processing-label" id="processing-text">Extracting text…</div>
+                    <div class="processing-sub" id="processing-sub">Analysing your prescription</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== RESULT SCREEN ===================== -->
+        <div class="screen" id="screen-result">
+            <div class="screen-topbar">
+                <button class="back-btn" onclick="go('screen-scanner')">&#8249;</button>
+                <div class="screen-topbar-info">
+                    <div class="screen-topbar-title">Prescription Result</div>
+                    <div class="screen-topbar-sub">Tap any medicine card for details</div>
+                </div>
+            </div>
+
+            <div class="scroll-area" style="padding-bottom:80px;">
+                <div style="padding:16px 20px 0;">
+                    <img id="result-img" class="preview-img" src="" alt="Prescription" style="display:none;" />
+
+                    <div class="section-label" style="padding:0 0 10px;">Translate To</div>
+                    <div class="lang-tabs">
+                        <button class="lang-tab active" data-lang="en" onclick="setLang(this,'en')">English</button>
+                        <button class="lang-tab" data-lang="hi" onclick="setLang(this,'hi')">हिन्दी</button>
+                        <button class="lang-tab" data-lang="kn" onclick="setLang(this,'kn')">ಕನ್ನಡ</button>
+                        <button class="lang-tab" data-lang="ta" onclick="setLang(this,'ta')">தமிழ்</button>
+                        <button class="lang-tab" data-lang="te" onclick="setLang(this,'te')">తెలుగు</button>
+                    </div>
+
+                    <div class="ocr-card">
+                        <div class="ocr-label">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            </svg>
+                            Extracted Text (OCR)
+                        </div>
+                        <div class="ocr-text" id="raw-text-display">—</div>
+                    </div>
+
+                    <div class="section-label" style="padding:0 0 10px;">Detected Medicines</div>
+                    <div class="medicine-list" id="medicine-list"></div>
+                    <div id="no-meds"
+                        style="display:none;text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0;">
+                        No medicines detected. Try uploading a clearer image.
+                    </div>
+                </div>
+            </div>
+
+            <div class="save-bar">
+                <button class="btn btn-success" style="flex:1;" onclick="savePrescription()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    Save Prescription
+                </button>
+                <button class="btn btn-ghost btn-icon-only" onclick="go('screen-scanner')" title="Scan again">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10" />
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ===================== HISTORY SCREEN ===================== -->
+        <div class="screen" id="screen-history">
+            <div class="screen-topbar">
+                <button class="back-btn" onclick="go('screen-home')">&#8249;</button>
+                <div class="screen-topbar-info">
+                    <div class="screen-topbar-title">Saved Prescriptions</div>
+                    <div class="screen-topbar-sub">Your prescription history</div>
+                </div>
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+            <div id="history-empty" class="empty-state" style="display:none;">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No saved prescriptions</div>
+                <div class="empty-sub">Your saved prescriptions will appear here once you scan and save one.</div>
+                <button class="btn btn-primary mt-12" style="width:auto;padding:11px 24px;"
+                    onclick="go('screen-scanner')">Scan Now</button>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="go('screen-home')"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span><span class="nav-label">Home</span></button>
+                <button class="nav-item" onclick="go('screen-scanner')"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                            <line x1="7" y1="12" x2="17" y2="12" />
+                            <line x1="12" y1="7" x2="12" y2="17" />
+                        </svg></span><span class="nav-label">Scan</span></button>
+                <button class="nav-item active" onclick="go('screen-history')"><span class="nav-icon"><svg
+                            viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg></span><span class="nav-label">History</span></button>
+                <button class="nav-item" onclick="go('screen-reminders')"><span class="nav-icon"><svg
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg></span><span class="nav-label">Reminders</span></button>
+            </div>
+        </div>
+
+        <!-- ===================== REMINDERS SCREEN ===================== -->
+        <div class="screen" id="screen-reminders">
+            <div class="screen-topbar">
+                <button class="back-btn" onclick="go('screen-home')">&#8249;</button>
+                <div class="screen-topbar-info">
+                    <div class="screen-topbar-title">Medicine Reminders</div>
+                    <div class="screen-topbar-sub">Never miss a dose</div>
+                </div>
+            </div>
+
+            <div class="screen-body pb-safe">
+                <button class="btn btn-primary mb-16" onclick="openReminderModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Add New Reminder
+                </button>
+                <div class="reminder-list" id="reminder-list"></div>
+                <div id="reminder-empty" class="empty-state" style="display:none;padding:40px 0;">
+                    <div class="empty-icon">⏰</div>
+                    <div class="empty-title">No reminders yet</div>
+                    <div class="empty-sub">Add a reminder to stay on track with your medicines.</div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="go('screen-home')"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span><span class="nav-label">Home</span></button>
+                <button class="nav-item" onclick="go('screen-scanner')"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                            <line x1="7" y1="12" x2="17" y2="12" />
+                            <line x1="12" y1="7" x2="12" y2="17" />
+                        </svg></span><span class="nav-label">Scan</span></button>
+                <button class="nav-item" onclick="go('screen-history')"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg></span><span class="nav-label">History</span></button>
+                <button class="nav-item active" onclick="go('screen-reminders')"><span class="nav-icon"><svg
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg></span><span class="nav-label">Reminders</span></button>
+            </div>
+        </div>
+
+    </div><!-- /#app -->
+
+    <!-- ===================== REMINDER MODAL ===================== -->
+    <div class="modal-overlay" id="reminder-modal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Set Medicine Reminder</div>
+            <div class="modal-sub">Schedule when to take this medicine</div>
+
+            <div class="form-group">
+                <label class="form-label">Medicine Name</label>
+                <input class="form-input" id="rem-medicine" placeholder="e.g. Paracetamol 500mg" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Time</label>
+                    <input class="form-input" type="time" id="rem-time" value="08:00" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dose</label>
+                    <input class="form-input" id="rem-dose" placeholder="e.g. 1 tablet" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Repeat on days</label>
+                <div class="days-grid" id="days-grid">
+                    <div class="day-chip selected" data-d="Mon">M</div>
+                    <div class="day-chip selected" data-d="Tue">T</div>
+                    <div class="day-chip selected" data-d="Wed">W</div>
+                    <div class="day-chip selected" data-d="Thu">T</div>
+                    <div class="day-chip selected" data-d="Fri">F</div>
+                    <div class="day-chip" data-d="Sat">S</div>
+                    <div class="day-chip" data-d="Sun">S</div>
+                </div>
+            </div>
+            <div class="btn-row mt-16">
+                <button class="btn btn-primary" onclick="saveReminder()">Save Reminder</button>
+                <button class="btn btn-ghost btn-icon-only" onclick="closeReminderModal()" title="Cancel">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== EMERGENCY MODAL ===================== -->
+    <div class="modal-overlay" id="emergency-modal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-title" style="color:var(--danger);">🆘 Emergency Contacts</div>
+            <div class="modal-sub">Call for immediate medical help</div>
+
+            <div class="emergency-contact-row danger">
+                <span class="ecr-icon">🚑</span>
+                <div class="ecr-body">
+                    <div class="ecr-title">Ambulance (EMRI)</div>
+                    <div class="ecr-sub">National Emergency — 24/7</div>
+                </div>
+                <a href="tel:108" class="btn btn-danger btn-sm">108</a>
+            </div>
+            <div class="emergency-contact-row">
+                <span class="ecr-icon">👨‍⚕️</span>
+                <div class="ecr-body">
+                    <div class="ecr-title">Doctor Helpline</div>
+                    <div class="ecr-sub">National Health — 24/7</div>
+                </div>
+                <a href="tel:104" class="btn btn-primary btn-sm">104</a>
+            </div>
+            <div class="emergency-contact-row">
+                <span class="ecr-icon">🏥</span>
+                <div class="ecr-body">
+                    <div class="ecr-title">Poison Control</div>
+                    <div class="ecr-sub">India Poison Centre</div>
+                </div>
+                <a href="tel:1800116117" class="btn btn-ghost btn-sm"
+                    style="font-size:11px;padding:8px 10px;width:auto;">1800-116</a>
+            </div>
+
+            <button class="btn btn-ghost mt-12" onclick="closeEmergency()">Close</button>
+        </div>
+    </div>
+
+    <!-- Emergency FAB -->
+    <button class="emergency-fab" onclick="openEmergency()" title="Emergency Contact">🆘</button>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Hidden camera input -->
+    <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none;" />
+
+    <script src="app.js"></script>
+</body>
+
+</html>
